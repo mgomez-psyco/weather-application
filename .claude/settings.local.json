@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mv:*)",
+      "Bash(rm:*)",
+      "Bash(bundle exec:*)",
+      "Bash(rails server:*)",
+      "Bash(ruby:*)",
+      "Bash(mkdir:*)"
+    ],
+    "deny": [],
+    "defaultMode": "acceptEdits"
+  }
+}

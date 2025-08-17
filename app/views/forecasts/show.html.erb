@@ -1,0 +1,225 @@
+<% content_for :title, "Weather Forecast for #{@address}" %>
+
+<div class="weather-app">
+  <!-- Search Section -->
+  <section class="search-section">
+    <div class="search-card">
+      <h2 class="search-card__title">Weather Results for "<%= @address %>"</h2>
+      <p class="search-card__description">
+        Search for another location or change settings below
+      </p>
+
+      <%= form_with url: forecast_path, method: :post, local: true, class: "search-form" do |form| %>
+        <div class="form-group">
+          <%= form.label :address, "Location", class: "form-label" %>
+          <%= form.text_field :address, 
+                              value: @address,
+                              placeholder: "e.g., London, UK or 10001 (US ZIP) or New York City", 
+                              class: "form-input form-input--large",
+                              required: true,
+                              autocomplete: "address-line1" %>
+          <small class="form-help">
+            You can search by city, state, country, or US ZIP code (5 digits only).
+          </small>
+        </div>
+
+
+        <div class="form-actions">
+          <%= form.submit "Update Weather", class: "btn btn--primary" %>
+        </div>
+        
+        <% if @cached %>
+          <div class="cache-indicator">
+            <span class="cache-indicator__icon">💾</span>
+            <span class="cache-indicator__text">Data from cache (30min)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Weather Results -->
+  <% if @weather_data %>
+    <section class="results-section">
+      <div class="weather-results">
+        <!-- Current Weather Card -->
+        <div class="weather-card weather-card--current">
+          <div class="weather-card__header">
+            <h3 class="weather-card__title">Current Weather</h3>
+            <p class="weather-card__location">
+              📍 <%= @weather_data.current_weather.location %>
+            </p>
+          </div>
+
+          <div class="weather-card__content">
+            <div class="current-weather">
+              <div class="current-weather__main">
+                <div class="temperature">
+                  <span class="temperature__value">
+                    <%= @weather_data.current_weather.temperature_display %>
+                  </span>
+                  <span class="temperature__feels-like">
+                    L: <%= @weather_data.current_weather.temp_min %>°F  H: <%= @weather_data.current_weather.temp_max %>°F
+                  </span>
+                </div>
+                
+                <div class="weather-condition">
+                  <div class="weather-condition__icon">
+                    <% if @weather_data.current_weather.icon %>
+                      <span class="weather-emoji" 
+                            title="<%= weather_icon_title(@weather_data.current_weather.icon) %>"
+                            style="font-size: 2.5em; cursor: default;">
+                        <%= weather_icon_emoji(@weather_data.current_weather.icon) %>
+                      </span>
+                    <% end %>
+                  </div>
+                  <div class="weather-condition__main">
+                    <%= @weather_data.current_weather.weather_main %>
+                  </div>
+                  <div class="weather-condition__description">
+                    <%= @weather_data.current_weather.weather_description %>
+                  </div>
+                </div>
+              </div>
+
+              <div class="weather-details">
+                <div class="weather-detail">
+                  <span class="weather-detail__label">Humidity</span>
+                  <span class="weather-detail__value"><%= @weather_data.current_weather.humidity %>%</span>
+                </div>
+                
+                <div class="weather-detail">
+                  <span class="weather-detail__label">Pressure</span>
+                  <span class="weather-detail__value"><%= @weather_data.current_weather.pressure %> hPa</span>
+                </div>
+                
+                <div class="weather-detail">
+                  <span class="weather-detail__label">Wind</span>
+                  <span class="weather-detail__value"><%= @weather_data.current_weather.wind_display %></span>
+                </div>
+                
+                <% if @weather_data.current_weather.visibility %>
+                  <div class="weather-detail">
+                    <span class="weather-detail__label">Visibility</span>
+                    <span class="weather-detail__value"><%= (@weather_data.current_weather.visibility / 1000.0).round(1) %> km</span>
+                  </div>
+                <% end %>
+                
+                <div class="weather-detail">
+                  <span class="weather-detail__label">Cloud Cover</span>
+                  <span class="weather-detail__value"><%= @weather_data.current_weather.clouds %>%</span>
+                </div>
+              </div>
+
+              <% if @weather_data.current_weather.sunrise && @weather_data.current_weather.sunset %>
+                <div class="sun-times">
+                  <div class="sun-time">
+                    <span class="sun-time__label">🌅 Sunrise</span>
+                    <span class="sun-time__value">
+                      <%= @weather_data.current_weather.sunrise.strftime("%H:%M") %> local
+                    </span>
+                  </div>
+                  <div class="sun-time">
+                    <span class="sun-time__label">🌇 Sunset</span>
+                    <span class="sun-time__value">
+                      <%= @weather_data.current_weather.sunset.strftime("%H:%M") %> local
+                    </span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="weather-card__footer">
+            <small class="timestamp">
+              Last updated: <%= @weather_data.current_weather.timestamp.strftime("%B %d, %Y at %H:%M UTC") %>
+            </small>
+          </div>
+        </div>
+
+
+        <!-- Forecast Card -->
+        <% if @weather_data.forecast && @weather_data.forecast.daily_summary.any? %>
+          <div class="weather-card weather-card--forecast">
+            <div class="weather-card__header">
+              <h3 class="weather-card__title">5-Day Forecast</h3>
+              <p class="weather-card__location">
+                📍 <%= @weather_data.forecast.location %>
+              </p>
+            </div>
+
+            <div class="weather-card__content">
+              <div class="forecast-daily">
+                <% @weather_data.forecast.daily_summary.each do |daily_forecast| %>
+                  <div class="forecast-day">
+                    <div class="forecast-day__date">
+                      <%= daily_forecast[:date].strftime("%a, %b %d") %>
+                    </div>
+                    <div class="forecast-day__condition">
+                      <% if daily_forecast[:icon] %>
+                        <div class="forecast-day__icon">
+                          <span class="weather-emoji" 
+                                title="<%= weather_icon_title(daily_forecast[:icon]) %>"
+                                style="font-size: 1.5em; cursor: default;">
+                            <%= weather_icon_emoji(daily_forecast[:icon]) %>
+                          </span>
+                        </div>
+                      <% end %>
+                      <div class="forecast-day__weather">
+                        <%= daily_forecast[:weather_description] %>
+                      </div>
+                    </div>
+                    <div class="forecast-day__temps">
+                      <span class="temp-low"><%= daily_forecast[:low_temp] %>°</span>
+                      <span class="temp-high"><%= daily_forecast[:high_temp] %>°</span>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Coordinates Display -->
+        <div class="coordinates-info">
+          <h4 class="coordinates-info__title">Location Details</h4>
+          <div class="coordinates-grid">
+            <div class="coordinate-item">
+              <span class="coordinate-label">Latitude:</span>
+              <span class="coordinate-value"><%= @weather_data.coordinates.latitude.round(4) %></span>
+            </div>
+            <div class="coordinate-item">
+              <span class="coordinate-label">Longitude:</span>
+              <span class="coordinate-value"><%= @weather_data.coordinates.longitude.round(4) %></span>
+            </div>
+            <% if @weather_data.coordinates.city %>
+              <div class="coordinate-item">
+                <span class="coordinate-label">City:</span>
+                <span class="coordinate-value"><%= @weather_data.coordinates.city %></span>
+              </div>
+            <% end %>
+            <% if @weather_data.coordinates.state %>
+              <div class="coordinate-item">
+                <span class="coordinate-label">State:</span>
+                <span class="coordinate-value"><%= @weather_data.coordinates.state %></span>
+              </div>
+            <% end %>
+            <% if @weather_data.coordinates.country %>
+              <div class="coordinate-item">
+                <span class="coordinate-label">Country:</span>
+                <span class="coordinate-value"><%= @weather_data.coordinates.country %></span>
+              </div>
+            <% end %>
+            <% if @weather_data.coordinates.zip_code %>
+              <div class="coordinate-item">
+                <span class="coordinate-label">ZIP Code:</span>
+                <span class="coordinate-value"><%= @weather_data.coordinates.zip_code %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% end %>
+</div>

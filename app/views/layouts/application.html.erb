@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Weather Forecast App" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Get current weather conditions and forecasts for any location worldwide">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="container">
+        <h1 class="header__title">
+          <%= link_to root_path, class: "header__link" do %>
+            🌤️ Weather Forecast
+          <% end %>
+        </h1>
+        <nav class="header__nav">
+          <%= link_to "Clear Cache", clear_cache_forecast_path, 
+                      method: :delete, 
+                      class: "btn btn--secondary btn--small",
+                      confirm: "Are you sure you want to clear the weather cache?",
+                      title: "Clear all cached weather data" %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container">
+        <% if flash[:notice] %>
+          <div class="alert alert--success" role="alert">
+            <%= flash[:notice] %>
+          </div>
+        <% end %>
+
+        <% if flash[:alert] %>
+          <div class="alert alert--error" role="alert">
+            <%= flash[:alert] %>
+          </div>
+        <% end %>
+
+        <%= yield %>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p class="footer__text">
+          Weather data provided by 
+          <a href="https://openweathermap.org/" target="_blank" rel="noopener" class="footer__link">
+            OpenWeatherMap
+          </a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

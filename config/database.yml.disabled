@@ -1,0 +1,5 @@
+# Database configuration disabled for this weather app
+# This app uses external APIs and in-memory caching only
+# No database required
+
+# Original database.yml moved to database.yml.disabled
