@@ -1,0 +1,31 @@
+<% content_for :title, "Weather Forecast - Enter Your Location" %>
+
+<div class="weather-app">
+  <section class="search-section">
+    <div class="search-card">
+      <h2 class="search-card__title">Get Weather Forecast</h2>
+      <p class="search-card__description">
+        Enter a city, state, country, or US ZIP code to get current weather conditions and forecasts.
+      </p>
+
+      <%= form_with url: forecast_path, method: :post, local: true, class: "search-form" do |form| %>
+        <div class="form-group">
+          <%= form.label :address, "Location", class: "form-label" %>
+          <%= form.text_field :address, 
+                              placeholder: "e.g., London, UK or 10001 or New York City", 
+                              class: "form-input form-input--large",
+                              required: true,
+                              autocomplete: "address-line1" %>
+          <small class="form-help">
+            You can search by city, state, country, or US ZIP code (5 digits only). Full addresses are not supported.
+          </small>
+        </div>
+
+
+        <div class="form-actions">
+          <%= form.submit "Get Weather", class: "btn btn--primary btn--large" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>
