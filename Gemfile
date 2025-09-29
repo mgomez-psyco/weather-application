@@ -16,7 +16,7 @@ gem "turbo-rails"
 gem "jbuilder"
 
 # HTTP client for external API requests (ESSENTIAL for weather app)
-gem "faraday", "~> 2.7"
+gem "faraday", "~> 2.14"
 gem "faraday-retry", "~> 2.2"
 
 # Windows timezone data
