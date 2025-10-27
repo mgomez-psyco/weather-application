@@ -32,7 +32,7 @@ group :development, :test do
   # Testing framework
   gem "rspec-rails", "~> 6.0"
   gem "rails-controller-testing"
-  gem "webmock", "~> 3.18"
+  gem "webmock", "~> 3.26"
   gem "vcr", "~> 6.1"
 end
 
