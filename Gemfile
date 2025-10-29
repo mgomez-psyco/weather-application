@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Core Rails framework
-gem "rails", "~> 8.0.2"
+gem "rails", "~> 8.1.1"
 
 # Web server
 gem "puma", ">= 5.0"
