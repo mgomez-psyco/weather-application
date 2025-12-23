@@ -33,7 +33,7 @@ group :development, :test do
   gem "rspec-rails", "~> 6.0"
   gem "rails-controller-testing"
   gem "webmock", "~> 3.18"
-  gem "vcr", "~> 6.1"
+  gem "vcr", "~> 6.4"
 end
 
 group :development do
